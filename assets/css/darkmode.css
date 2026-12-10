@@ -1,0 +1,325 @@
+/*
+    Editorial - Dark Mode
+    Based on Editorial by HTML5 UP
+    Dark theme colour overrides
+*/
+
+/* Basic */
+html,
+body {
+    background-color: #121619;
+    color-scheme: dark;
+}
+
+body {
+    background: #121619;
+    color: #c5cbd0;
+}
+
+/* Text */
+body,
+input,
+select,
+textarea {
+    color: #c5cbd0;
+}
+
+strong,
+b,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+label {
+    color: #e8edf0;
+}
+
+/* Links */
+a {
+    color: #ff8585;
+}
+
+a:hover {
+    color: #ff9b9b !important;
+    border-bottom-color: #ff9b9b;
+}
+
+/* Collapsible */
+.collapsible {
+    background-color: #252c31;
+    color: #e8edf0;
+}
+
+.active,
+.collapsible:hover {
+    background-color: #343d44;
+}
+
+.collapsiblecontent {
+    background-color: #1b2227;
+    color: #c5cbd0;
+}
+
+/* Blockquotes */
+blockquote {
+    border-left-color: #414b52;
+}
+
+/* Code */
+code {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: #414b52;
+    color: #e8edf0;
+}
+
+pre code {
+    background: #1b2227;
+}
+
+/* Horizontal rules */
+hr {
+    border-bottom-color: #414b52;
+}
+
+/* Forms */
+label {
+    color: #e8edf0;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="tel"],
+input[type="search"],
+input[type="url"],
+select,
+textarea {
+    background: #1b2227;
+    border-color: #414b52;
+    color: #e8edf0;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="search"]:focus,
+input[type="url"]:focus,
+select:focus,
+textarea:focus {
+    border-color: #f56a6a;
+    box-shadow: 0 0 0 1px #f56a6a;
+}
+
+select option {
+    color: #e8edf0;
+    background: #1b2227;
+}
+
+/* Checkbox and radio */
+input[type="checkbox"] + label,
+input[type="radio"] + label {
+    color: #c5cbd0;
+}
+
+input[type="checkbox"] + label:before,
+input[type="radio"] + label:before {
+    background: #1b2227;
+    border-color: #414b52;
+}
+
+input[type="checkbox"]:checked + label:before,
+input[type="radio"]:checked + label:before {
+    background: #f56a6a;
+    border-color: #f56a6a;
+    color: #ffffff;
+}
+
+/* Placeholders */
+::-webkit-input-placeholder {
+    color: #89939a !important;
+}
+
+:-moz-placeholder {
+    color: #89939a !important;
+}
+
+::-moz-placeholder {
+    color: #89939a !important;
+}
+
+:-ms-input-placeholder {
+    color: #89939a !important;
+}
+
+/* Boxes */
+.box {
+    border-color: #414b52;
+}
+
+/* Lists */
+ul.alt li {
+    border-top-color: #414b52;
+}
+
+dl dt {
+    color: #e8edf0;
+}
+
+/* Contact */
+ul.contact li {
+    border-top-color: #414b52;
+}
+
+/* Tables */
+table tbody tr {
+    border-color: #414b52;
+}
+
+table tbody tr:nth-child(2n + 1) {
+    background-color: rgba(255, 255, 255, 0.035);
+}
+
+table th {
+    color: #e8edf0;
+}
+
+table thead {
+    border-bottom-color: #414b52;
+}
+
+table tfoot {
+    border-top-color: #414b52;
+}
+
+table.alt tbody tr td {
+    border-color: #414b52;
+}
+
+/* Buttons */
+input[type="submit"],
+input[type="reset"],
+input[type="button"],
+button,
+.button {
+    box-shadow: inset 0 0 0 2px #f56a6a;
+    color: #ff8585 !important;
+}
+
+input[type="submit"]:hover,
+input[type="reset"]:hover,
+input[type="button"]:hover,
+button:hover,
+.button:hover {
+    background-color: rgba(245, 106, 106, 0.10);
+}
+
+input[type="submit"]:active,
+input[type="reset"]:active,
+input[type="button"]:active,
+button:active,
+.button:active {
+    background-color: rgba(245, 106, 106, 0.20);
+}
+
+/* Mini posts */
+.mini-posts article {
+    border-top-color: #414b52;
+}
+
+/* Feature icons */
+.features article .icon:after {
+    border-color: #414b52;
+}
+
+/* Posts */
+.posts article:before,
+.posts article:after {
+    background: #414b52;
+}
+
+/* Main content */
+#main {
+    background: #121619;
+}
+
+#main > .inner > section {
+    border-top-color: #414b52;
+}
+
+/* Sidebar */
+#sidebar {
+    background-color: #1b2227;
+    color: #c5cbd0;
+}
+
+#sidebar > .inner > * {
+    border-bottom-color: #414b52;
+}
+
+#sidebar > .inner > .alt {
+    background-color: #252c31;
+}
+
+#sidebar .toggle:before {
+    color: #c5cbd0;
+}
+
+/* Sidebar search */
+#search form:before {
+    color: #aab3b9;
+}
+
+/* Header */
+#header {
+    border-bottom-color: #f56a6a;
+}
+
+/* Footer */
+#footer .copyright {
+    color: #89939a;
+}
+
+/* Menu */
+#menu ul {
+    color: #e8edf0;
+}
+
+#menu ul > li {
+    border-top-color: #414b52;
+}
+
+#menu ul > li > ul {
+    color: #aab3b9;
+}
+
+#menu ul a.opener:before,
+#menu ul span.opener:before {
+    color: #89939a;
+}
+
+/* Selection */
+::selection {
+    background: rgba(245, 106, 106, 0.3);
+    color: #ffffff;
+}
+
+::-moz-selection {
+    background: rgba(245, 106, 106, 0.3);
+    color: #ffffff;
+}
+
+/* Scrollbar */
+* {
+    scrollbar-color: #414b52 #121619;
+}
+
+/* Native browser controls */
+input,
+select,
+textarea,
+button {
+    color-scheme: dark;
+}

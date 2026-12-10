@@ -1,0 +1,1112 @@
+<!DOCTYPE HTML>
+<!--
+	Editorial by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html>
+	<head>
+		<title>Joe Bevan - Graphics Programmer</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<link rel="stylesheet" href="assets/css/main.css" />
+	</head>
+	<body class="is-preload">
+
+		<!-- Wrapper -->
+			<div id="wrapper">
+
+				<!-- Main -->
+					<div id="main">
+						<div class="inner">
+
+							<!-- Header -->
+								<header id="header">
+									<a href="index.html" class="logo"><strong>Joe Bevan</strong> Graphics Programmer</a>
+									<ul class="icons">
+										<li><a href="https://www.linkedin.com/in/joe-bevan07/" target="_blank" class="icon brands fa-linkedin-in"><span class="label">Linkedin</span></a></li>
+										<li><a href="https://github.com/Joe-Bevan" target="_blank" class="icon brands fa-github"><span class="label">GitHub</span></a></li>
+										<li><i class="fas fa-grip-lines-vertical"></i></li>
+										<li><a href="#" onclick="toggleDarkMode(event)" class="icon solid fa-moon"></a></li>
+									</ul>
+								</header>
+
+							<!-- Content -->
+								<section>
+									<header class="main">
+										<h1>Frame breakdown - Sekiro: Shadows Die Twice</h1>
+                                        <sub>10th Dec. 2026</sub>
+										<h2>W.I.P - Still under active development & writing. Content not final and subject to change</h1>
+									</header>
+                                   
+                                    <span class="image fit"><img src="images/FrameBreakdown/Sekiro/SekiroTempleLayers.png" alt="" /></span>
+                                    
+                                    <h2 id="content">Introduction</h2>
+                                    <p>
+                                        I've always been a huge fan of the souls games and Sekrio: Shadows Die Twice is my #1 favourite.
+                                        Something about the rhythmic dance of attacking and parrying always felt satifying and addicting and
+                                        at times felt more like I was playing a rhythm game where one missed beat could mean death, after all, "Hesitation is defeat".
+                                        <br>
+                                        After getting all achivements and 100%'ing the game on Steam what better thing to do than analyse the frames behind my favourite game.
+                                        <br><br>
+                                        What I wouldn't give for a DLC though...
+                                        <br><br>
+                                        Go checkout <a href="https://mamoniem.com/behind-the-pretty-frames-elden-ring" target="_blank">Behind the Pretty Frames: Elden Ring</a> for the inspiration to
+                                        do one of these myself. Their investigations & writeups are nothing short of fantastic.
+                                    </p>
+
+                                    <h2>Setup</h2>
+                                    <p>
+                                        These frames were captured using <a href="https://renderdoc.org/" target="_blank">RenderDoc</a> 
+                                        as other GPU capture tools like <a href="https://devblogs.microsoft.com/pix/download/" target="_blank">PIX</a> or 
+                                        <a href="https://developer.nvidia.com/nsight-graphics" target="_blank">NVIDIA NSight Graphics</a> weren't playing ball.
+                                        These captures are also quite old. I've had them for over a year or two but just never had the time to 
+                                        properly sink my teeth into breaking down these frames (until now).
+                                    </p>
+                                    <p>
+                                        If I recall, I took these captures with all graphics settings maxed, but with depth of field, motion blur, and HDR off and rendered at 2560x1440p.
+                                        Not sure why I disabled DOF & motion blur, would of been wise to keep these on in hindsight. Perhaps I'll revist with these on again sometime.
+                                    </p>
+                                    <p>
+                                        Here are the swapchain outputs of the three captures I took. Once again in hindsight these are all environmental captures with no enemies or NPCs on screen. Oh well.
+                                    </p>
+                                    <div class="box alt">
+										<div class="row gtr-50 gtr-uniform">
+										    <div class="col-4"><span class="image fit"><img src="images/FrameBreakdown/Sekiro/FountainheadPalaceSwapchainOutput.png" alt="" /></span></div>
+										    <div class="col-4"><span class="image fit"><img src="images/FrameBreakdown/Sekiro/StartGameSwapchainOutput.png" alt="" /></span></div>
+										    <div class="col-4"><span class="image fit"><img src="images/FrameBreakdown/Sekiro/SenpouTempleSwapchainOutput.png" alt="" /></span></div>
+                                        </div>
+                                    </div>
+
+                                    <h2>D3D11</h2>
+                                    <p>
+                                        Sekiro uses D3D11 for it's rendering API. With the new generation of DirectX (being DirectX 12) being released in 2015 it's not too strange
+                                        to wonder why D3D11 was used. For one, adoption rates and the need to move to Windows 10 to support DX12. Another being performance.
+                                        It takes alot more work to get good performance from DX12 than DX11. They may have also started development before DX12 was released so theres that too.
+                                    </p>
+                                    <h2>Vertex declarations</h2>
+                                    <p>
+                                        There is a fair few vertex declarations in Sekiro with the most having 10 elements and some using 3 total vertex buffers.
+                                        This isn't an exhaustive list but the main ones ive seen during the G-Buffer / Depth pre-pass phase.
+                                    </p>
+                                    <h3 class="collapsible">Simple - (walls, floors, roofs, static foliage, ect.) - 28 bytes</h3>
+                                    <div class="table-wrapper collapsiblecontent">
+                                    <p>
+                                        This description is used to draw very simple textured objects. Some floors, walls, roofs, simple non-animated non-dithered foliage.
+                                        An albedo texture & normal texture are the only texture inputs provided.
+                                    </p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Slot</th>
+                                                    <th>Semantic</th>
+                                                    <th>Format</th>
+                                                    <th>Input slot</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>0</td>
+                                                    <td>POSITION0</td>
+                                                    <td>R32G32B32_FLOAT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>NORMAL0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2</td>
+                                                    <td>TANGENT0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>3</td>
+                                                    <td>COLOR1</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>4</td>
+                                                    <td>TEXCOORD0</td>
+                                                    <td>R16G16_SINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                            </tbody>
+                                            </table>
+                                    </div>
+
+                                    <h3 class="collapsible">Animated foliage - albedo only - 28 bytes ( 24 + 4 )</h3>
+                                    <div class="table-wrapper collapsiblecontent">
+                                    <p>
+                                        This only takes albedo texture as input and deforms based on wind. Has two vertex buffer inputs.
+                                        The main vertex data (24 bytes) and the deform data (4 bytes)
+                                    </p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Slot</th>
+                                                    <th>Semantic</th>
+                                                    <th>Format</th>
+                                                    <th>Input slot</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>0</td>
+                                                    <td>POSITION0</td>
+                                                    <td>R32G32B32_FLOAT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>NORMAL0</td>
+                                                    <td>R8G8B8A8_SNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2</td>
+                                                    <td>COLOR0</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>3</td>
+                                                    <td>TEXCOORD0</td>
+                                                    <td>R16G16_SNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>4</td>
+                                                    <td>BLENDINDICES0</td>
+                                                    <td>R32_UINT</td>
+                                                    <td>1</td>
+                                                </tr>
+                                            </tbody>
+                                            </table>
+                                    </div>
+
+                                    <h3 class="collapsible">Dithered animated foliage - albedo + dither textures - 32 bytes ( 28 + 4 )</h3>
+                                    <div class="table-wrapper collapsiblecontent">
+                                    <p>
+                                        This is near identical to the animated foliage but with the additon of a 8x8 dither texture input 
+                                        and an extra <code>R16G16_SNORM</code> element.
+                                        Has two vertex buffer inputs.
+                                        The main vertex data (28 bytes) and the deform data (4 bytes)
+                                    </p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Slot</th>
+                                                    <th>Semantic</th>
+                                                    <th>Format</th>
+                                                    <th>Input slot</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>0</td>
+                                                    <td>POSITION0</td>
+                                                    <td>R32G32B32_FLOAT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>COLOR0</td>
+                                                    <td>R8G8B8A8_SNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2</td>
+                                                    <td>COLOR1</td>
+                                                    <td>R16G16_SNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>3</td>
+                                                    <td>COLOR2</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>4</td>
+                                                    <td>TEXCOORD0</td>
+                                                    <td>R16G16_SNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>5</td>
+                                                    <td>BLENDINDICES0</td>
+                                                    <td>R32_UINT</td>
+                                                    <td>1</td>
+                                                </tr>
+                                            </tbody>
+                                            </table>
+                                    </div>
+
+                                    <h3 class="collapsible">Dithered static foliage - albedo + normal + dither textures - 32 bytes</h3>
+                                    <div class="table-wrapper collapsiblecontent">
+                                    <p>
+                                        Albedo, normal map & 8x8 dither texture inputs.
+                                    </p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Slot</th>
+                                                    <th>Semantic</th>
+                                                    <th>Format</th>
+                                                    <th>Input slot</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>0</td>
+                                                    <td>POSITION0</td>
+                                                    <td>R32G32B32_FLOAT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>NORMAL0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2</td>
+                                                    <td>TANGENT0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>3</td>
+                                                    <td>COLOR</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>4</td>
+                                                    <td>TEXCOORD0</td>
+                                                    <td>R16G16_SINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>5</td>
+                                                    <td>TEXCOORD1</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>1</td>
+                                                </tr>
+                                            </tbody>
+                                            </table>
+                                    </div>
+
+                                    <h3 class="collapsible">Simple skinned meshes - (teeth, body, legs, ect.) - 40 bytes</h3>
+                                    <div class="table-wrapper collapsiblecontent">
+                                    <p>
+                                        Used for simpler parts of the player model, like the mouth, arms, body and legs.
+                                        The simple player vertex decl has a fair few textures it samples from. More on this will be covered in the G-Buffer section.
+                                        But it appears to sample 3 x albedo & 3 x normal textures and uses them as a form of detail blending.
+                                    </p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Slot</th>
+                                                    <th>Semantic</th>
+                                                    <th>Format</th>
+                                                    <th>Input slot</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>0</td>
+                                                    <td>POSITION0</td>
+                                                    <td>R32G32B32_FLOAT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>NORMAL0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2</td>
+                                                    <td>TANGENT0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>3</td>
+                                                    <td>BLENDINDICES0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>4</td>
+                                                    <td>BLENDWEIGHT0</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>5</td>
+                                                    <td>COLOR1</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>6</td>
+                                                    <td>TEXCOORD0</td>
+                                                    <td>R16G16B16A16_SINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                            </tbody>
+                                            </table>
+                                    </div>
+
+                                    <h3 class="collapsible">Heavy skinned meshes - (Heads) - 48 bytes</h3>
+                                    <div class="table-wrapper collapsiblecontent">
+                                    <p>
+                                        More complex vertex decl for rendering player heads / faces.
+                                    </p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Slot</th>
+                                                    <th>Semantic</th>
+                                                    <th>Format</th>
+                                                    <th>Input slot</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>0</td>
+                                                    <td>POSITION0</td>
+                                                    <td>R32G32B32_FLOAT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>NORMAL0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2</td>
+                                                    <td>TANGENT0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>3</td>
+                                                    <td>BLENDINDICES0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>4</td>
+                                                    <td>BLENDWEIGHT0</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>5</td>
+                                                    <td>COLOR1</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>6</td>
+                                                    <td>TEXCOORD0</td>
+                                                    <td>R16G16B16A16_SINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>7</td>
+                                                    <td>TEXCOORD1</td>
+                                                    <td>R16G16_SINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>8</td>
+                                                    <td>TEXCOORD2</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                            </tbody>
+                                            </table>
+                                    </div>
+
+                                    <h3 class="collapsible">Multi-layer terrain - 56 bytes</h3>
+                                    <div class="table-wrapper collapsiblecontent">
+                                    <p>
+                                        
+                                    </p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Slot</th>
+                                                    <th>Semantic</th>
+                                                    <th>Format</th>
+                                                    <th>Input slot</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>0</td>
+                                                    <td>POSITION0</td>
+                                                    <td>R32G32B32_FLOAT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>NORMAL0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2</td>
+                                                    <td>TANGENT0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>3</td>
+                                                    <td>COLOR1</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>4</td>
+                                                    <td>TEXCOORD0</td>
+                                                    <td>R16G16B16A16_SINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>5</td>
+                                                    <td>TEXCOORD1</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>6</td>
+                                                    <td>TEXCOORD2</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>7</td>
+                                                    <td>TEXCOORD3</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>8</td>
+                                                    <td>TEXCOORD4</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>9</td>
+                                                    <td>TEXCOORD5</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>10</td>
+                                                    <td>TEXCOORD6</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>0</td>
+                                                </tr>
+                                            </tbody>
+                                            </table>
+                                    </div>
+
+                                    <h3 class="collapsible">Skinned cloth meshes on characters - (affected by wind) - 64 bytes ( 20 + 24 + 20 )</h3>
+                                    <div class="table-wrapper collapsiblecontent">
+                                    <p>
+                                        This is one of the larger decls with 3 seperate vertex slots used. Used for rendering cloth on the player that is affected by wind.
+                                    </p>
+                                        <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>Slot</th>
+                                                    <th>Semantic</th>
+                                                    <th>Format</th>
+                                                    <th>Input slot</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>0</td>
+                                                    <td>POSITION0</td>
+                                                    <td>R32G32B32_FLOAT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>NORMAL0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2</td>
+                                                    <td>TANGENT0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>0</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>3</td>
+                                                    <td>BINORMAL0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>1</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>4</td>
+                                                    <td>BLENDINDICES0</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>1</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>5</td>
+                                                    <td>BLENDWEIGHT0</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>1</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>6</td>
+                                                    <td>COLOR1</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>1</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>7</td>
+                                                    <td>TEXCOORD0</td>
+                                                    <td>R16G16B16A16_SINT</td>
+                                                    <td>1</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>8</td>
+                                                    <td>POSITION1</td>
+                                                    <td>R32G32B32_FLOAT</td>
+                                                    <td>2</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>9</td>
+                                                    <td>NORMAL1</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>2</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>10</td>
+                                                    <td>TANGENT1</td>
+                                                    <td>R8G8B8A8_UINT</td>
+                                                    <td>2</td>
+                                                </tr>
+                                            </tbody>
+                                            </table>
+                                    </div>
+
+                                    <h3>Quick note on Dither</h3>
+                                    <p>
+                                        Much like in FromSoftware's latest game, Elden Ring, Sekiro makes heavy use of a single global dithering texture for 
+                                        foliage, characters armor, hair, cloth/fur, and simple geo (rocks, simple constructs, ect). Below is a scaled up version of the 8x8 dither texture used in-game.
+                                    </p>
+                                    <span class="center">
+                                        <figure class="image-text-container">
+                                            <img width="150" height="150" src="images/FrameBreakdown/Sekiro/8x8Dither.png" alt="8x8 Dither texture" />
+                                            <figcaption>8x8 - A8_UNORM</figcaption>
+                                        </figure>
+                                    </span>
+
+                                    <h2>Frame setup</h2>
+                                    <p>
+                                        Sekiro uses a reverse Z-Buffer setup throughout the frame with some of the larger changes of this meaning the near plane is now 1.0
+                                        and the far plane is 0.0 and depth tests are flipped from <code>LESS / LESS_EQUAL</code> to <code>GREATER / GREATER_EQUAL</code>.
+                                        I'll link to Tom Hulton-Harrops blog post on <a href="https://tomhultonharrop.com/posts/reverse-z/" target="_blank">Reverse Z (and why it's so awesome)</a>. 
+                                        They have links to more references at the bottom if you want to know more about it, but it's a widely known technique with lots of coverage online.
+                                        The reasons for Sekiro using reverse Z should be fairly clear, the games environments can span quite far with large viewing distances 
+                                        especialy around the rooftops of Ashina Castle.
+                                    <h2>Shadow maps</h2>
+                                    <h3>The Cascades</h3>
+                                    <p>
+                                        On max shadow quality the game renders to four 4096x4096 <code>D16_TYPELESS</code> depth buffers. Here they are below ordered left to right from Cascade 0 to Cascade 3.
+                                        We dont see the game actually render into this buffer. This checks because Sekiro does not have a dynamic time of day so the cascades can render all the static
+                                        geometry into them once when the player loads into the zone and only re-render when a player moves too far that new static geometry needs capturing.
+                                    </p>
+                                    <div class="box alt">
+										<div class="row gtr-50 gtr-uniform">
+
+                                            <div class="col-3">
+                                                <span class="image fit">
+                                                    <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/4kCSM0.png" alt="Cascade shadow map: 0" />
+                                                        <figcaption>CSM: 0 - 4096x4096 - D16_TYPELESS</figcaption>
+                                                    </figure>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-3">
+                                                <span class="image fit">
+                                                    <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/4kCSM1.png" alt="Cascade shadow map: 1" />
+                                                        <figcaption>CSM: 1 - 4096x4096 - D16_TYPELESS</figcaption>
+                                                    </figure>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-3">
+                                                <span class="image fit">
+                                                    <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/4kCSM2.png" alt="Cascade shadow map: 2" />
+                                                        <figcaption>CSM: 2 - 4096x4096 - D16_TYPELESS</figcaption>
+                                                    </figure>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-3">
+                                                <span class="image fit">
+                                                    <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/4kCSM3.png" alt="Cascade shadow map: 3" />
+                                                        <figcaption>CSM: 3 - 4096x4096 - D16_TYPELESS</figcaption>
+                                                    </figure>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <h3>The Atlas</h3>
+                                    <p>
+                                        On max shadow quality shadows end up in a 4096x4096 <code>D16_TYPELESS</code> depth buffer that is an atlas storing 4 unique cascades of 2048x2048 each. 
+                                        <br>
+                                        The pass starts by doing four fullscreen triangle draws to blit each individual cascade into the atlas. 
+                                        This also "clears" the atlas of any dynamic shadows from previous frames (E.G. skinned or deformable foliage like flower beds or our player model)
+                                        without having to do an actual clear.
+                                        The pass then draws dynamic meshes directly into each atlas slot utilizing viewport & scissor rects, starting with the top left for cascade 0
+                                        and working its way through cascades 1, 2, and 3.
+                                        Only Cascades 0 & 1 seem to get any player / NPC shadows. The other two cascades still draw some foliage and strangely in the case of around 
+                                        the Great Sakura tree in Fountinhead Palace some tree roots which I would have assumed would be static geometry.
+                                    </p>
+                                    <h3 class="collapsible">Potential bug:</h3>
+                                    <div class="collapsiblecontent">
+                                        <p class="collapsibleContent">
+                                        The keen-eyed among you may have noticed we're rendering into a 4k cascade that is getting blitted to a 2k atlas slot. 
+                                        On top of this, only dynamic objects are drawn directly into the 2k atlas. Funny enough, this is a case I have enountered on one of the projects I
+                                        have worked on professionally and in that case I noticed no noticable quality difference from rendering into a higher cascade & blitting to a smaller one
+                                        than just using matching cascade & atlas sizes.This isn't a major issue for performance, as mentioned in the cascades section they're only redrawn when 
+                                        the player moves too far.
+                                        </p>
+                                        <p>
+                                        This does cost us in video memory though. A 4096x4096 16-bit depth buffer is ~ 32.8 MiB where a 2048x2048 16-bit depth buffer is ~ 8.2 MiB. 
+                                        A saving of ~ 24.6 MiB or about 75% smaller <i>per cascade</i>. Giving us a total of ~ 131 MiB to ~ 32.8 MiB if we account for all four cascades.
+                                        <br>
+                                        My sample size for this case is a total of 1 though. So perhaps I have overlooked something or an edge case this game exhibits that my project did not. 
+                                        </p>
+                                    </div>
+                                    <span class="center">
+                                         <figure class="image-text-container">
+                                            <img width="512" height="512" src="images/FrameBreakdown/Sekiro/4kShadowAtlas.png" alt="4096x4096 CSM atlas texture" />
+                                            <figcaption>Shadow Map Atlas - 4096x4096 - D16_TYPELESS</figcaption>
+                                         </figure>
+                                    </span>
+                                    <div class="box alt">
+										<div class="row gtr-50 gtr-uniform">
+										    <div class="col-6">
+                                                <span class="image fit">
+                                                     <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/StartGameSwapchainOutput.png" alt="" />
+                                                        <figcaption>Dilapidated Temple - Swapchain output</figcaption>
+                                                     </figure>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-6">
+                                                <span class="image fit">
+                                                     <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/SenpouTempleSwapchainOutput.png" alt="" />
+                                                        <figcaption>Senpou Temple - Swapchain output</figcaption>
+                                                     </figure>
+                                                </span>
+                                            </div>
+
+										    <div class="col-6"><span class="image fit"><img src="images/FrameBreakdown/Sekiro/ShadowAtlasStartGame.png" alt="" /></span></div>
+										    <div class="col-6"><span class="image fit"><img src="images/FrameBreakdown/Sekiro/ShadowAtlasSenpouTemple.png" alt="" /></span></div>
+                                        </div>
+                                    </div>
+                                    <h2>Deferred rendering setup</h2>
+                                    <p>
+                                        Nothing fancy here, just before any depth pre-pass / G-Buffer work is done 11 render target view clears are done. This covers the G-Buffer targets (inc. depth), intermediate lighting targets 
+                                        and some post AA render target.
+                                    </p>
+                                    <h2>Depth pre-pass</h2>
+                                    <p>
+                                        Next up is a small depth pre-pass, in my captures it's between 23 - 79 draws. It draws large objects that are likely occluders with the render target write mask
+                                        for all slots disabled so only depth is written into an display resolution <code>D32S8_TYPELESS</code> depth buffer. 
+                                        How these occluders are picked I'm not sure. They could be artist controlled / offline generated where a mesh is tagged as an occluder. 
+                                        Alternatively, it could be a CPU pass that runs through all the main viewport visible drawables (post frustrum culling) and any mesh AABB past some size threshold gets tagged as an occluder.  
+                                        <br>
+                                        Here is the depth pre-pass results for Fountinhead Palace, Dilapidated Temple, and Senpou Temple. As you can see, it mainly seems to be terrain and rooftops with some large rocks and stairs. 
+                                        As a note I've manually modified the depth range to boost detail for viewing purposes.
+                                    </p>
+                                    <div class="box alt">
+										<div class="row gtr-50 gtr-uniform">
+										    <div class="col-4">
+                                                <span class="image fit">
+                                                    <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/FountainheadPalaceDepthPrePass.png" alt="" />
+                                                        <figcaption>2560x1440 - D32S8_TYPELESS</figcaption>
+                                                    </figure>
+                                                </span>
+                                            </div>
+                                            <div class="col-4">
+                                                <span class="image fit">
+                                                    <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/StartGameDepthPrePass.png" alt="" />
+                                                        <figcaption>2560x1440 - D32S8_TYPELESS</figcaption>
+                                                    </figure>
+                                                </span>
+                                            </div>
+                                            <div class="col-4">
+                                                <span class="image fit">
+                                                    <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/SenpouTempleDepthPrePass.png" alt="" />
+                                                        <figcaption>2560x1440 - D32S8_TYPELESS</figcaption>
+                                                    </figure>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <h2>G-Buffer</h2>
+                                    <p>
+                                        Below is the deferred G-Buffer setup used in-game. The emissive G-Buffer target does not seem to get written to in any of my captures except the alpha channel which seems to be some type
+                                        of alpha mask. The reflectance buffer uses a neat trick where it stores the sqrt of the reflectance because an 8-bit unorm buffer has a step of 0.0039 = ( 1 / 255 ). Using sqrt gives you more steps
+                                        closer to 0 where typical reflectance values usually place. The value is squared again when sampled in shaders later during lighting. 
+                                        The way I solve this in my <a href="PersonalProject.html">personal project</a> is by implementing 
+                                        <a href="https://google.github.io/filament/Filament.md.html#materialsystem/parameterization/remapping" target="_blank">Google Filament reflectance remapping</a>.
+                                        Also worth noting normal, albedo & reflectance G-Buffers can all be affected by "wetness" which the following constant buffer values control.
+                                        <pre><code>// Constant Buffer - cbMatDynParam
+float4 FC_WetDiffuseColor;
+float4 FC_WetParam1; 
+float4 FC_WetRefrectanceColor; 
+float4 FC_WetParam2;</code></pre>
+                                    </p>
+                                    <div class="box alt">
+										<div class="row gtr-50 gtr-uniform">
+										    <div class="col-6">
+                                                <span class="image fit">
+                                                     <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/FountainheadPalaceGBufferNormals.jpg" alt="" />
+                                                        <figcaption>Normals - 2560x1440 - R10G10B10A2_UNORM</figcaption>
+                                                     </figure>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-6">
+                                                <span class="image fit">
+                                                     <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/FountainheadPalaceGBufferMaterials.jpg" alt="" />
+                                                        <figcaption>Materials - 2560x1440 - R8G8B8A8_UNORM</figcaption>
+                                                     </figure>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-6">
+                                                <span class="image fit">
+                                                     <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/FountainheadPalaceGBufferAlbedoSRGB.jpg" alt="" />
+                                                        <figcaption>Albedo - 2560x1440 - R8G8B8A8_UNORM_SRGB</figcaption>
+                                                     </figure>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-6">
+                                                <span class="image fit">
+                                                     <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/FountainheadPalaceGBufferSqrtReflectance.jpg" alt="" />
+                                                        <figcaption>Sqrt( Reflectance ) - 2560x1440 - R8G8B8A8_UNORM</figcaption>
+                                                     </figure>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-6">
+                                                <span class="image fit">
+                                                     <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/FountainheadPalaceGBufferEmissive.jpg" alt="" />
+                                                        <figcaption>Emissive? - 2560x1440 - R16G16B16A16_FLOAT</figcaption>
+                                                     </figure>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-6">
+                                                <span class="image fit">
+                                                     <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/FountainheadPalaceGBufferDepth.png" alt="" />
+                                                        <figcaption>Depth - 2560x1440 - D32S8_TYPELESS</figcaption>
+                                                     </figure>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-6">
+                                                <span class="image fit">
+                                                     <figure class="image-text-container">
+                                                        <img src="images/FrameBreakdown/Sekiro/FountainheadPalace/GBufferStencil.jpg" alt="" />
+                                                        <figcaption>Stencil - 2560x1440 - D32S8_TYPELESS</figcaption>
+                                                     </figure>
+                                                </span>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                    <p>
+                                        Senpou Temple G-Buffer (click to open images in new tab):
+                                    </p>
+                                    <div class="box alt">
+										<div class="row gtr-50 gtr-uniform">
+                                            <div class="col-2"><span class="image fit"><a target="_blank" href="images/FrameBreakdown/Sekiro/SenpouTempleGBufferNormals.jpg"><img src="images/FrameBreakdown/Sekiro/SenpouTempleGBufferNormals.jpg" alt="" /></a></span></div>
+                                            <div class="col-2"><span class="image fit"><a target="_blank" href="images/FrameBreakdown/Sekiro/SenpouTempleGBufferMaterials.jpg"><img src="images/FrameBreakdown/Sekiro/SenpouTempleGBufferMaterials.jpg" alt="" /></a></span></div>
+                                            <div class="col-2"><span class="image fit"><a target="_blank" href="images/FrameBreakdown/Sekiro/SenpouTempleGBufferAlbedoSRGB.jpg"><img src="images/FrameBreakdown/Sekiro/SenpouTempleGBufferAlbedoSRGB.jpg" alt="" /></a></span></div>
+                                            <div class="col-2"><span class="image fit"><a target="_blank" href="images/FrameBreakdown/Sekiro/SenpouTempleGBufferSqrtReflectance.jpg"><img src="images/FrameBreakdown/Sekiro/SenpouTempleGBufferSqrtReflectance.jpg" alt="" /></a></span></div>
+                                            <div class="col-2"><span class="image fit"><a target="_blank" href="images/FrameBreakdown/Sekiro/SenpouTempleGBufferDepth.png"><img src="images/FrameBreakdown/Sekiro/SenpouTempleGBufferDepth.png" alt="" /></a></span></div>
+                                            <div class="col-2"><span class="image fit"><a target="_blank" href="images/FrameBreakdown/Sekiro/SenpouTemple/GBufferStencil.png"><img src="images/FrameBreakdown/Sekiro/SenpouTemple/GBufferStencil.png" alt="" /></a></span></div>
+                                        </div>
+                                    </div>
+
+                                    <h3 class="collapsible">G-Buffer breakdown</h3>
+                                    <div class="table-wrapper collapsiblecontent">
+                                         <table>
+                                            <thead>
+                                                <tr>
+                                                    <th>RT</th>
+                                                    <th>Name</th>
+                                                    <th>Format</th>
+                                                    <th>R channel</th>
+                                                    <th>G channel</th>
+                                                    <th>B channel</th>
+                                                    <th>A channel</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>0</td>
+                                                    <td>Normals</td>
+                                                    <td>R10G10B10A2_UNORM</td>
+                                                    <td>Normal X</td>
+                                                    <td>Normal Y</td>
+                                                    <td>Normal Z</td>
+                                                    <td>Unused</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>1</td>
+                                                    <td>Materials</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>Smoothness / SSS Profile ID</td>
+                                                    <td>Translucence</td>
+                                                    <td>Vertex AO</td>
+                                                    <td>Unused</td>
+                                                </tr>
+                                               <tr>
+                                                    <td>2</td>
+                                                    <td>Albedo</td>
+                                                    <td>R8G8B8A8_UNORM_SRGB</td>
+                                                    <td>Albedo R</td>
+                                                    <td>Albedo G</td>
+                                                    <td>Albedo B</td>
+                                                    <td>Alpha / SSS Strength</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>3</td>
+                                                    <td>Reflectance</td>
+                                                    <td>R8G8B8A8_UNORM</td>
+                                                    <td>Sqrt reflectance R</td>
+                                                    <td>Sqrt reflectance G</td>
+                                                    <td>Sqrt reflectance B</td>
+                                                    <td>Character instance mask</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>4</td>
+                                                    <td>Emissive</td>
+                                                    <td>R16G16B16A16_FLOAT</td>
+                                                    <td>Unsure</td>
+                                                    <td>Unsure</td>
+                                                    <td>Unsure</td>
+                                                    <td>Character alpha mask</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Depth</td>
+                                                    <td>Depth</td>
+                                                    <td>D32S8_TYPELESS</td>
+                                                    <td>Depth</td>
+                                                    <td>Stencil</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <h3>Material G-Buffer</h3>
+                                    <p>
+                                        The material G-Buffer is composed of several material properties stored into one buffer. Again you can click these to open a fullscreen image of them in a new tab for a closer look.
+                                    </p>
+
+                                     <div class="box alt">
+										<div class="row gtr-50 gtr-uniform">
+                                            <div class="col-4">
+                                                <span class="image fit">
+                                                    <a target="_blank" href="images/FrameBreakdown/Sekiro/SenpouTemple/MaterialBufferR.jpg">
+                                                        <figure class="image-text-container">
+                                                            <img src="images/FrameBreakdown/Sekiro/SenpouTemple/MaterialBufferR.jpg" alt="" />
+                                                            <figcaption>Smoothness / SSS Profile ID</figcaption>
+                                                        </figure>
+                                                    </a>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-4">
+                                                <span class="image fit">
+                                                    <a target="_blank" href="images/FrameBreakdown/Sekiro/SenpouTemple/MaterialBufferG.jpg">
+                                                        <figure class="image-text-container">
+                                                            <img src="images/FrameBreakdown/Sekiro/SenpouTemple/MaterialBufferG.jpg" alt="" />
+                                                            <figcaption>Translucence</figcaption>
+                                                        </figure>
+                                                    </a>
+                                                </span>
+                                            </div>
+
+                                            <div class="col-4">
+                                                <span class="image fit">
+                                                    <a target="_blank" href="images/FrameBreakdown/Sekiro/SenpouTemple/MaterialBufferB.jpg">
+                                                        <figure class="image-text-container">
+                                                            <img src="images/FrameBreakdown/Sekiro/SenpouTemple/MaterialBufferB.jpg" alt="" />
+                                                            <figcaption>Vertex AO</figcaption>
+                                                        </figure>
+                                                    </a>
+                                                </span>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                    <p>
+                                        As stated in the G-Buffer breakdown table, the alpha channel of the Albedo G-Buffer stores some Sub-Surface Scattering (SSS) intensity value.
+                                        The Reflectance G-Buffer stores some character instance mask.
+                                    </p>
+                                    <div class="box alt">
+										<div class="row gtr-50 gtr-uniform">
+
+                                            <div class="col-6">
+                                                <span class="image fit">
+                                                    <a target="_blank" href="images/FrameBreakdown/Sekiro/SenpouTemple/GBufferSSSIntensity.jpg">
+                                                        <figure class="image-text-container">
+                                                            <img src="images/FrameBreakdown/Sekiro/SenpouTemple/GBufferSSSIntensity.jpg" alt="" />
+                                                            <figcaption>Alpha / Sub-Surface Scatter Strength</figcaption>
+                                                        </figure>
+                                                    </a>
+                                                </span>
+                                            </div>
+
+                                             <div class="col-6">
+                                                <span class="image fit">
+                                                    <a target="_blank" href="images/FrameBreakdown/Sekiro/SenpouTemple/GBufferInstanceMask.jpg">
+                                                        <figure class="image-text-container">
+                                                            <img src="images/FrameBreakdown/Sekiro/SenpouTemple/GBufferInstanceMask.jpg" alt="" />
+                                                            <figcaption>Character instance mask (contrast boosted)</figcaption>
+                                                        </figure>
+                                                    </a>
+                                                </span>
+                                            </div>
+
+                                        </div>
+                                    </div>
+
+                                    <h3>Player / NPCs</h3>
+                                    <h3>Terrain</h3>
+                                    <h3>Foliage</h3>
+                                    <h3>Particles (IIRC point rendering + Geometry shaders?)</h3>
+                                    <h3>Stencil mask</h3>
+                                    SSS uses stencil to only apply SSS to masked materials. Cover other types of stencil values in the scene.
+                                    <h2>Lighting</h2>
+                                    TODO: Cover PBR render and how they store smoothness instead of roughness and the diffuse & specular irradiance accumulation and potential offline IBL probe generation.
+                                    <h2>Volumetric 3D texture</h2>
+                                    <h2>UI</h2>
+                                    <h2>Textures</h2>
+                                    TODO: Cover the DDS formats used & their use cases, resolutions, packed data (Normals are XY with Z reconstructed. Translucence is stored in Normal Texture B channel.)
+								</section>
+						</div>
+					</div>
+
+				<!-- Sidebar -->
+					<div id="sidebar">
+						<div class="inner">
+
+							<!-- Menu -->
+								<nav id="menu">
+									<header class="major">
+										<h2>Menu</h2>
+									</header>
+									<ul>
+										<li><a href="index.html">Homepage</a></li>
+										<li>
+											<span class="opener">Frame breakdowns</span>
+											<ul>
+												<li><a href="SekiroFrameBreakdown.html">Sekiro: Shadows Die Twice</a></li>
+											</ul>
+										</li>
+										<li><a href="PersonalProject.html">Personal Project</a></li>
+										<li><a href="cv.html">Resume / CV</a></li>
+									</ul>
+								</nav>
+
+							<!-- Section -->
+								<section>
+									<header class="major">
+										<h2>Mini posts</h2>
+									</header>
+									<div class="mini-posts">
+										<article>
+											<a href="#" class="image"><img src="images/FrameBreakdown/Sekiro/SekiroTempleLayers.png" alt="" /></a>
+											<p>Frame breakdown analysing the rendering behind the 2019 Game of the Year</p>
+										</article>
+										<article>
+											<a href="PersonalProject.html" class="image"><img src="images/PersonalProject/BistroTable.png" alt="" /></a>
+											<p>Personal project featuring raytraced shadows, RTAO, PBR rendering and more</p>
+										</article>
+									</div>
+								</section>
+
+                            <!-- Section -->
+								<section>
+									<header class="major">
+										<h2>Get in touch</h2>
+									</header>
+									<p>Email is the best way to get in touch with me. I also frequently check LinkedIn so feel free to shoot me a message there also.</p>
+									<ul class="contact">
+										<li class="icon solid fa-envelope"><a href="mailto:joebevan80@gmail.com">joebevan80@gmail.com</a></li>
+										<li class="icon brands fa-linkedin"><a href="https://www.linkedin.com/in/joe-bevan07/" target="_blank">LinkedIn</a></li>
+										<li class="icon brands fa-github"><a href="https://github.com/Joe-Bevan" target="_blank">GitHub</a></li>
+									</ul>
+								</section>
+
+							<!-- Footer -->
+								<footer id="footer">
+									<p class="copyright">&copy; Untitled. All rights reserved. Demo Images: <a href="https://unsplash.com">Unsplash</a>. Design: <a href="https://html5up.net">HTML5 UP</a>.</p>
+								</footer>
+
+						</div>
+					</div>
+
+			</div>
+
+		<!-- Scripts -->
+			<script src="assets/js/jquery.min.js"></script>
+			<script src="assets/js/browser.min.js"></script>
+			<script src="assets/js/breakpoints.min.js"></script>
+			<script src="assets/js/collapsibles.js"></script>
+			<script src="assets/js/darkmode.js"></script>
+			<script src="assets/js/util.js"></script>
+			<script src="assets/js/main.js"></script>
+
+	</body>
+</html>
